@@ -4,7 +4,7 @@
 
 ## 本地运行
 
-Node.js 22+，无需安装依赖。
+Node.js 22.13+，无需安装依赖。
 
 ```bash
 npm run dev
@@ -20,15 +20,13 @@ npm run preview
 
 构建产物在 `dist/`。预览与开发服务器默认均监听 `0.0.0.0:4000`，启动另一个前先停止已有进程；也可通过 `PORT=4001 npm run preview` 更换端口。
 
-## GitHub 自动部署
+## 服务器部署与访客计数
 
-1. 将此目录作为 GitHub 仓库的根目录上传，默认分支命名为 `main`。
-2. 在仓库 Settings → Pages → Build and deployment → Source 选择 **GitHub Actions**。
-3. Push 到 `main`，或手动运行 **Build and deploy UtilityBench** 工作流。
+在服务器克隆代码后执行 `npm run build` 和 `npm run preview`（Node.js 22.13+），由现有的进程管理器保持服务运行。默认端口为 4000，可通过 `PORT` 覆盖。Nginx 的站点根路径 `location /` 继续反代到 Node；`POST /api/visitors` 走同一反代，无须新增端口。如果 Nginx 另有静态目录规则，请确保此 API 路径没有被拦截或缓存。
 
-工作流会验证数据、编译静态站点并部署到 GitHub Pages。PR 仅运行验证与构建。无需后端、数据库或额外 secrets。站内资源全部采用相对路径，支持 `username.github.io/repository-name/` 子目录及自定义域名。
+顶部显示记录开启以来的累计独立浏览器数。每个浏览器在本地保存随机标识，刷新不重复计数；清除本地数据、换浏览器或设备会重新计数。数据库只保存随机标识的哈希，不存 IP 或浏览器指纹。
 
-工作流依据 [GitHub 官方自定义 Pages 工作流文档](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) 配置。首次启用 Pages 及仓库环境保护规则由仓库所有者控制。本次仅创建本地代码，未发布。
+数据库默认是项目目录内忽略提交的 `.visitor-data/visitors.sqlite`。可用 `VISITOR_DB=/持久化路径/visitors.sqlite` 指定位置。进程需对该目录有写权限；更新代码时保留并备份此文件，可延续历史计数。仅托管 `dist/` 静态文件时不会显示访客数。
 
 ## 配置正式链接
 
@@ -80,7 +78,7 @@ npm run build
 
 ## 文件布局
 
-`src/style.css`：首页与通用样式；`src/story.css`：Method / Findings 样式；`src/pager.js` 与 `src/pager.css`：整屏导航与转场；`src/page-input.js`：滚轮惯性及手势判定；`src/main.js`：首页初始化与 Usage；`src/benchmark.js`：唯一排行榜与三维图；`src/plot.js`：对数坐标和相机投影；`src/models.js`：品牌及思考模式；`src/story.js`：方法和研究发现的交互图解；`src/carousel.js`：轮播时钟；`src/story-data.js`：论文案例与插值；`src/dataset.js`：成本分布与领域图；`src/results.js`：排序及归一化；`scripts/build.mjs`：构建和静态路径校验；`.github/workflows/pages.yml`：自动部署。
+`src/style.css`：首页与通用样式；`src/story.css`：Method / Findings 样式；`src/pager.js` 与 `src/pager.css`：整屏导航与转场；`src/page-input.js`：滚轮惯性及手势判定；`src/main.js`：首页初始化与 Usage；`src/benchmark.js`：唯一排行榜与三维图；`src/plot.js`：对数坐标和相机投影；`src/models.js`：品牌及思考模式；`src/story.js`：方法和研究发现的交互图解；`src/carousel.js`：轮播时钟；`src/story-data.js`：论文案例与插值；`src/dataset.js`：成本分布与领域图；`src/results.js`：排序及归一化；`scripts/build.mjs`：构建和静态路径校验；`scripts/visitor-counter.mjs`：访客计数。
 
 构建不再复制未使用的原图备份 `figure1-original.jpg` 和 `figure4-original.jpg`，源目录保留原文件。三维图拖拽合并到每帧一次重绘，重复的拒答成本输入不重复重建排行榜。
 

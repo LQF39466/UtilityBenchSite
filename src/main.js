@@ -1,3 +1,4 @@
+import {initVisitorCount} from './visitor-count.js';
 import { initCommon, highlight } from './common.js';
 import {bindCopy} from './clipboard.js';
 import { config } from './config.js';
@@ -7,6 +8,7 @@ import {initStory} from './story.js';
 import {initPager} from './pager.js';
 initPager();
 initCommon();
+void initVisitorCount();
 
 const load = config.datasetId ? `from datasets import load_dataset\n\ndataset = load_dataset(\n    "${config.datasetId}",\n    split="test",\n)\n\nprint(dataset[0]["input"])\nprint(dataset[0]["L"])` : `from datasets import load_dataset\n\n# Before the Hub release: load the local Parquet\ndataset = load_dataset(\n    "parquet",\n    data_files="data/test-00000-of-00001.parquet",\n    split="test",\n)\n\n# After release, use the published Hub ID:\n# load_dataset("<HF_DATASET_ID>", split="test")`;
 document.querySelector('#usage-code').innerHTML=highlight(load);

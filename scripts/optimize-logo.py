@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Regenerate committed logo assets. Optional authoring dependency: Pillow with WebP.
-The website and GitHub Pages build use the generated files without Python.
+The website and its build use the generated files without Python.
 """
 from pathlib import Path
 from PIL import Image

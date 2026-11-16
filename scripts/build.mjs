@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, writeFile, stat, readdir, rm } from 'node:fs/promises';
+import { cp, mkdir, readFile, stat, readdir, rm } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -19,5 +19,4 @@ for(const page of ['index.html']){
   }
 }
 for(const script of (await readdir(join(output,'src'))).filter(name=>name.endsWith('.js')&&!name.startsWith('._')))execFileSync(process.execPath,['--check',join(output,'src',script)],{stdio:'inherit'});
-await writeFile(join(output,'.nojekyll'),'');
 console.log('Built dist/ — 1 page, local assets, verified links and JavaScript.');
