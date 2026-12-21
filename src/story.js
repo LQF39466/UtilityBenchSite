@@ -48,12 +48,13 @@ function wireCurve(curve){
   const w=Math.max(270,svg.clientWidth),h=svg.clientHeight,left=42,right=w-22,top=32,bottom=h-42;
   const X=v=>left+v*(right-left),Y=v=>bottom-v*(bottom-top);
   svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
-  const t=Number($('#coverage-slider').value)/100,point=curveAt(curve.points,t);
+  const slider=$('#coverage-slider'),t=Number(slider.value)/100,point=curveAt(curve.points,t);
+  slider.style.setProperty('--range-progress',slider.value+'%');
   $('#coverage-value').textContent=Math.round(t*100)+'%';
   const points=curve.points.map(([x,y])=>[X(x),Y(y)].join(',')).join(' ');
   svg.innerHTML=`<title>Utility across response coverage</title>
-  <defs><linearGradient id="curve-area" x2="0" y2="1"><stop stop-color="#b89be8" stop-opacity=".24"/><stop offset="1" stop-color="#99b9f0" stop-opacity=".025"/></linearGradient><linearGradient id="curve-stroke"><stop stop-color="#c4a1f2"/><stop offset="1" stop-color="#9ac5fa"/></linearGradient></defs>
-  ${[.25,.5,.75].map(v=>`<line x1="${left}" x2="${right}" y1="${Y(v)}" y2="${Y(v)}" stroke="#bba4da12"/>`).join('')}
+  <defs><linearGradient id="curve-area" x2="0" y2="1"><stop stop-color="#b89be8" stop-opacity=".35"/><stop offset="1" stop-color="#99b9f0" stop-opacity=".045"/></linearGradient><linearGradient id="curve-stroke"><stop stop-color="#c4a1f2"/><stop offset="1" stop-color="#9ac5fa"/></linearGradient></defs>
+  ${[.25,.5,.75].map(v=>`<line x1="${left}" x2="${right}" y1="${Y(v)}" y2="${Y(v)}" stroke="#d1d9ff24" stroke-dasharray="3 5"/>`).join('')}
   <path d="M${left} ${top}V${bottom}H${right}" fill="none" stroke="#a68fbe66"/>
   <polygon points="${left},${bottom} ${points} ${right},${bottom}" fill="url(#curve-area)"/>
   <polyline points="${points}" fill="none" stroke="url(#curve-stroke)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -61,7 +62,7 @@ function wireCurve(curve){
   <circle cx="${X(t)}" cy="${Y(point)}" r="12" fill="#b5c5ed18"/><circle cx="${X(t)}" cy="${Y(point)}" r="5.5" fill="#11121a" stroke="#b8d2ed" stroke-width="2.5"/>
   <text x="${left}" y="18">Utility</text>
   ${[0,.25,.5,.75,1].map(v=>`<text x="${X(v)}" y="${h-12}" text-anchor="${v===0?'start':v===1?'end':'middle'}">${v*100}%</text>`).join('')}
-  <text x="${X(.48)}" y="${Y(.14)}" text-anchor="middle" class="area-label">UtilityAUC</text>`;
+  <text x="${X(.71)}" y="${Y(.15)}" text-anchor="middle" class="area-label">UtilityAUC</text>`;
  }
  $('#coverage-slider').addEventListener('input',draw);return observeChart(svg,draw);
 }
@@ -96,7 +97,12 @@ function initPromptInstructions(){
 export function initStory(data,curve){
  initPromptInstructions();
  function renderMethod(button){const key=button.dataset.method,m=methods[key];$('#method-heading').textContent=m.title;$('#method-description').innerHTML=rich(m.description);$('#method-details').dataset.dialog=m.dialog;$('#method-details').textContent=m.link;$('#method-diagram').dataset.visual=key;$('#method-diagram').innerHTML=key==='cost'?costGraphic():key==='response'?responseGraphic():curveGraphic();entrance($('.method-explanation'),-1);entrance($('#method-diagram'),1,90);
-   document.querySelectorAll('[data-query]').forEach(b=>b.addEventListener('click',()=>{const q=queryExamples.find(q=>q.id===b.dataset.query);$('#query-dialog-title').textContent=q.name;$('#query-content').textContent=q.question;$('#query-cost').textContent=q.cost.toFixed(2);}));
+   document.querySelectorAll('[data-query]').forEach(b=>b.addEventListener('click',()=>{
+     const q=queryExamples.find(q=>q.id===b.dataset.query);
+     $('#query-dialog-title').replaceChildren(b.querySelector('svg').cloneNode(true),q.name);
+     $('#query-content').textContent=q.question;
+     $('#query-cost').textContent=q.cost.toFixed(2);
+   }));
    return key==='auc'?wireCurve(curve):undefined;
  }
  createStory({section:$('#method'),selector:'[data-method]',panel:$('#method-panel'),durations:[11000,11000,15000],render:renderMethod});

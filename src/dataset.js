@@ -1,4 +1,12 @@
 import {escapeHTML as esc,toast} from './common.js';
+const histogramFills=`<defs>
+  <linearGradient id="cost-violet" x2="0" y2="1">
+    <stop stop-color="#d9bcff"/><stop offset="1" stop-color="#9572e7" stop-opacity=".72"/>
+  </linearGradient>
+  <linearGradient id="cost-blue" x2="0" y2="1">
+    <stop stop-color="#acd6ff"/><stop offset="1" stop-color="#729bf9" stop-opacity=".8"/>
+  </linearGradient>
+</defs>`;
 const sourceNames={'openai/gsm8k':'GSM8K','MathArena/hmmt_feb_2026':'HMMT Feb 2026','m-a-p/SuperGPQA':'SuperGPQA','nguha/legalbench':'LegalBench','bigbio/med_qa':'MedQA','PatronusAI/financebench':'FinanceBench','bigcode/bigcodebench':'BigCodeBench','openai/openai_humaneval':'HumanEval','allenai/ai2_arc':'ARC Challenge'};
 export function renderDataset(data){
   const container=document.querySelector('#cost-histogram');
@@ -8,13 +16,13 @@ export function renderDataset(data){
     const x=v=>left+(Math.log2(v)+4)/11*plotWidth;
     const maximum=Math.ceil(Math.max(...data.histogram.map(b=>b.count))/500)*500;
     const y=v=>height-bottom-v/maximum*plotHeight;
-    const grid=[0,.5,1].map(t=>`<line x1="${left}" x2="${width-right}" y1="${y(t*maximum)}" y2="${y(t*maximum)}" stroke="#ffffff14"/><text x="${left-10}" y="${y(t*maximum)+5}" text-anchor="end">${(t*maximum).toLocaleString()}</text>`).join('');
+    const grid=[0,.5,1].map(t=>`<line x1="${left}" x2="${width-right}" y1="${y(t*maximum)}" y2="${y(t*maximum)}" stroke="#e8e9ff26" stroke-dasharray="3 5"/><text x="${left-10}" y="${y(t*maximum)+5}" text-anchor="end">${(t*maximum).toLocaleString()}</text>`).join('');
     const bars=data.histogram.map((b,i)=>{
       const label=`Cost ${b.low.toFixed(2)}–${b.high.toFixed(2)}: ${b.count.toLocaleString()} queries (${(b.count/data.count*100).toFixed(1)}%).`;
-      return `<g role="button" tabindex="0" aria-label="${label}" data-note="${label}"><rect class="histogram-bar" style="--bar-delay:${i*14}ms" x="${x(b.low)+1}" y="${y(b.count)}" width="${Math.max(1,x(b.high)-x(b.low)-3)}" height="${height-bottom-y(b.count)}" rx="1" fill="${b.low>=8?'#88a8e5':'#a88ccf'}"/><rect x="${x(b.low)}" y="${top}" width="${x(b.high)-x(b.low)}" height="${plotHeight}" fill="transparent"/></g>`;
+      return `<g role="button" tabindex="0" aria-label="${label}" data-note="${label}"><rect class="histogram-bar" style="--bar-delay:${i*14}ms" x="${x(b.low)+1}" y="${y(b.count)}" width="${Math.max(1,x(b.high)-x(b.low)-3)}" height="${height-bottom-y(b.count)}" rx="${Math.min(4,plotWidth/110)}" fill="url(#cost-${b.low>=8?'blue':'violet'})"/><rect x="${x(b.low)}" y="${top}" width="${x(b.high)-x(b.low)}" height="${plotHeight}" fill="transparent"/></g>`;
     }).join('');
-    const ticks=(width<440?[.125,1,8,128]:[.125,.5,2,8,32,128]).map(v=>`<text x="${x(v)}" y="${height-bottom+27}" text-anchor="${v===128?'end':'middle'}">${v}</text>`).join('');
-    container.innerHTML=`<svg viewBox="0 0 ${width} ${height}" role="group" aria-label="Error cost distribution. Median 2.0. Horizontal cost axis uses a logarithmic scale."><text x="${left}" y="18"># queries</text>${grid}${bars}<line x1="${x(2)}" x2="${x(2)}" y1="${top-8}" y2="${height-bottom}" stroke="#e3d4fa" stroke-dasharray="3 5" opacity=".8"/><text x="${x(2)+10}" y="28" class="median-label">Median 2.0</text>${ticks}<text x="${width-right}" y="${height-5}" text-anchor="end">Error cost <tspan class="math-variable">L</tspan></text></svg>`;
+    const ticks=(width<420?[.125,1,8,128]:[.125,.5,2,8,32,128]).map(v=>`<text x="${x(v)}" y="${height-bottom+27}" text-anchor="${v===128?'end':'middle'}">${v}</text>`).join('');
+    container.innerHTML=`<svg viewBox="0 0 ${width} ${height}" role="group" aria-label="Error cost distribution. Median 2.0. Horizontal cost axis uses a logarithmic scale.">${histogramFills}<text x="${left}" y="18"># queries</text>${grid}${bars}<line x1="${x(2)}" x2="${x(2)}" y1="${top-8}" y2="${height-bottom}" stroke="#e3d4fa" stroke-dasharray="3 5" opacity=".8"/><text x="${x(2)+10}" y="28" class="median-label">Median 2.0</text>${ticks}<text x="${width-right}" y="${height-5}" text-anchor="end">Error cost <tspan class="math-variable">L</tspan></text></svg>`;
     container.querySelectorAll('[data-note]').forEach(node=>{
       const show=()=>document.querySelector('#histogram-note').textContent=node.dataset.note;
       node.addEventListener('pointerenter',show);node.addEventListener('focus',show);node.addEventListener('click',show);node.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show();}});

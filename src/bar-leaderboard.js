@@ -1,5 +1,17 @@
 import {escapeHTML as esc} from './common.js';
 const palette={Gemini:'#8b5fb3',GPT:'#426fa7',Claude:'#ad604e',DeepSeek:'#2b7d84',Qwen:'#a5823d',GLM:'#6e7785',MiMo:'#9d6089',Kimi:'#758e45'};
+// Muted family tints for the live chart. Exports keep the paper palettes.
+const tones={
+ Gemini:'#7962a3', GPT:'#5074ac', Claude:'#a85f50', DeepSeek:'#377a83',
+ Qwen:'#936e34', GLM:'#646f86', MiMo:'#9e597f', Kimi:'#637e42'
+};
+
+function dimensions(height,live){
+ // On short screens let the chart scroll horizontally instead of shrinking labels.
+ const unit=live?Math.max(.48,height/917):height/917;
+ const left=(live?44:24)*unit,base=height-(live?250:242)*unit;
+ return {unit,left,base,plot:base-12*unit};
+}
 const icons={GPT:'chatgpt',Gemini:'gemini',Claude:'claude',DeepSeek:'deepseek',Qwen:'qwen',GLM:'zhipu',MiMo:'xiaomi',Kimi:'kimi'};
 // Match the overview: use NT where available, and mark thinking-only models with T.
 export function barRuns(runs){const unique=new Map();for(const m of runs){if(!unique.has(m.name)||m.mode==='NT')unique.set(m.name,m);}return [...unique.values()].sort((a,b)=>b.auc-a.auc||a.name.localeCompare(b.name));}
@@ -13,23 +25,39 @@ export function chartName(name){
 }
 export function initBarLeaderboard(getRuns,getCost){
  const host=document.querySelector('#ranking-bars'),scroll=host.querySelector('.ranking-scroll'),svg=host.querySelector('svg');
- function marks(rows,width,height,assets={},theme='dark'){
+ function marks(rows,width,height,assets={},theme='live'){
   // Reference artwork: 29 columns in a 3600 × 1045 image, 7:1 tallest bar.
-  const unit=height/917,left=24*unit,right=24*unit,top=12*unit,bottom=242*unit,base=height-bottom,plot=base-top,step=(width-left-right)/rows.length,bar=step*.76;
-  const light=theme==='light',ink=light?'#202124':'#e1dce9',background=light?'#fff':'#101119',badge=light?'#7b489e':'#b58cde';
+  const live=theme==='live',light=theme==='light';
+  const {unit,left,base,plot}=dimensions(height,live),step=(width-left*2)/rows.length,bar=step*.76;
+  const ink=light?'#202124':live?'#ebe7fa':'#e1dce9',background=light?'#fff':'#101119',badge=light?'#7b489e':live?'#d3b1ff':'#b58cde';
   const lightPalette={Gemini:'#7b489e',GPT:'#39679f',Claude:'#b65f49',DeepSeek:'#2b858c',Qwen:'#d8ad5b',GLM:'#9da3ac',MiMo:'#ad668d',Kimi:'#8da54b'};
   const low=Math.min(60,Math.floor(Math.min(...rows.map(m=>m.auc*100))/5)*5),high=Math.max(85,Math.ceil(Math.max(...rows.map(m=>m.auc*100))/5)*5);
   const y=value=>base-(value-low)/(high-low)*plot;
-  let result=`<rect width="${width}" height="${height}" fill="${background}"/>`;
-  for(let v=low;v<=high;v+=5)result+=`<line x1="${left}" y1="${y(v)}" x2="${width-right}" y2="${y(v)}" stroke="${light?'#0003':'#c6b4ee35'}" stroke-dasharray="2 6"/>`;
-  rows.forEach((m,i)=>{const x=left+(i+.5)*step,value=m.auc*100,h=Math.max(2,base-y(value)),name=chartName(m.name),icon=assets[m.family]||`./assets/models/${icons[m.family]}.png`,color=(light?lightPalette:palette)[m.family],radius=Math.min(8*unit,h/2);
-   result+=`<g data-run="${esc(m.id)}"><title>${esc(m.name)}${m.mode==='T'?' · T':''}: ${m.auc.toFixed(4)}</title><rect class="ranking-bar" x="${x-bar/2}" y="${base-h}" width="${bar}" height="${h}" rx="${radius}" fill="${color}"/><rect x="${x-bar/2}" y="${base-Math.min(radius,h)}" width="${bar}" height="${Math.min(radius,h)}" fill="${color}"/><text class="ranking-value" x="${x}" y="${base-h/2+9*unit}" text-anchor="middle" fill="#fff" font-size="${30*unit}" font-weight="600">${Math.round(value)}</text><image href="${icon}" ${light&&m.family==='GPT'?'style="filter:invert(1)"':''} x="${x-18*unit}" y="${base+20*unit}" width="${36*unit}" height="${36*unit}"/><g transform="translate(${x},${base+77*unit}) rotate(-60) scale(${unit})"><text text-anchor="end" font-size="26" fill="${ink}">${name.map((line,j)=>`<tspan x="0" dy="${j?29:0}">${esc(line)}</tspan>`).join('')}</text>${m.mode==='T'?`<rect x="10" y="${name.length>1?6:-23}" width="30" height="33" rx="4" fill="${badge}"/><text x="25" y="${name.length>1?30:1}" text-anchor="middle" font-size="24" font-weight="700" fill="${light?'#fff':'#111119'}">T</text>`:''}</g></g>`;
+  let result=live?'':`<rect width="${width}" height="${height}" fill="${background}"/>`;
+  for(let v=low;v<=high;v+=5)result+=`<line x1="${left}" y1="${y(v)}" x2="${width-left}" y2="${y(v)}" stroke="${light?'#0003':live?'#d8e0ff24':'#c6b4ee35'}" stroke-dasharray="2 6"/>`;
+  rows.forEach((m,i)=>{
+   const x=left+(i+.5)*step,value=m.auc*100,h=Math.max(2,base-y(value)),name=chartName(m.name);
+   const icon=assets[m.family]||`./assets/models/${icons[m.family]}.png`;
+   const color=(live?tones:light?lightPalette:palette)[m.family];
+   // Only the top corners are rounded.
+   const radius=live?Math.min(bar*.115,h*.12):Math.min(8*unit,h/2);
+   result+=`<g data-run="${esc(m.id)}"><title>${esc(m.name)}${m.mode==='T'?' · T':''}: ${m.auc.toFixed(4)}</title>
+    <rect class="ranking-bar" x="${x-bar/2}" y="${base-h}" width="${bar}" height="${h}" rx="${radius}" fill="${color}"/>
+    <rect class="ranking-foot" x="${x-bar/2}" y="${base-radius}" width="${bar}" height="${radius}" fill="${color}"/>
+    <text class="ranking-value" x="${x}" y="${base-h/2+9*unit}" text-anchor="middle" fill="#fff" font-size="${30*unit}" font-weight="600">${Math.round(value)}</text>
+    <image href="${icon}" ${light&&m.family==='GPT'?'style="filter:invert(1)"':''} x="${x-18*unit}" y="${base+20*unit}" width="${36*unit}" height="${36*unit}"/>
+    <g transform="translate(${x},${base+77*unit}) rotate(-60) scale(${unit})">
+     <text text-anchor="end" font-size="26" fill="${ink}">${name.map((line,j)=>`<tspan x="0" dy="${j?29:0}">${esc(line)}</tspan>`).join('')}</text>
+     ${m.mode==='T'?`<rect x="10" y="${name.length>1?6:-23}" width="30" height="33" rx="4" fill="${badge}"/><text x="25" y="${name.length>1?30:1}" text-anchor="middle" font-size="24" font-weight="700" fill="${light?'#fff':'#111119'}">T</text>`:''}
+    </g></g>`;
   });return result;
  }
  function render(animate=false){
   if(host.hidden||!scroll.clientHeight)return;
   const previous=new Map([...svg.querySelectorAll('[data-run]')].map(g=>[g.dataset.run,g.querySelector('.ranking-bar').getBoundingClientRect()]));
-  const rows=barRuns(getRuns()),height=Math.max(280,scroll.clientHeight-12),unit=height/917,plot=height-254*unit,bar=plot*.9676/7,width=rows.length*bar/.76+48*unit;
+  const rows=barRuns(getRuns()),height=Math.max(280,scroll.clientHeight-12);
+  const {plot,left}=dimensions(height,true),bar=Math.max(30,plot*.9676/7);
+  const width=Math.max(scroll.clientWidth,rows.length*bar/.76+left*2);
   svg.setAttribute('viewBox',`0 0 ${width} ${height}`);svg.style.width=width+'px';svg.style.height=height+'px';svg.innerHTML=marks(rows,width,height);
   if(animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
    const timing={duration:720,easing:'cubic-bezier(.22,1,.36,1)'};
@@ -59,9 +87,23 @@ export function initBarLeaderboard(getRuns,getCost){
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
  menu.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();e.stopPropagation();const buttons=[...menu.querySelectorAll('button')],i=buttons.indexOf(document.activeElement);buttons[(i+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length].focus();}});
  addEventListener('resize',closeMenu);scroll.addEventListener('scroll',closeMenu);
+ document.addEventListener('utility:pagechange',closeMenu);
  host.querySelectorAll('[data-export-bars]').forEach(button=>button.addEventListener('click',()=>{closeMenu();exportChart(button.dataset.exportBars,button.dataset.exportTheme);}));
  new ResizeObserver(()=>render()).observe(scroll);
  // Mouse dragging complements the scrollbar and native touch swipe.
- let drag=null;scroll.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;drag={x:e.clientX,left:scroll.scrollLeft};scroll.setPointerCapture(e.pointerId);scroll.classList.add('is-dragging');});scroll.addEventListener('pointermove',e=>{if(drag)scroll.scrollLeft=drag.left+drag.x-e.clientX;});for(const event of ['pointerup','pointercancel','lostpointercapture'])scroll.addEventListener(event,()=>{drag=null;scroll.classList.remove('is-dragging');});
+ let drag=null;
+ scroll.addEventListener('pointerdown',e=>{
+   if(e.pointerType!=='mouse'||e.button!==0)return;
+   // Re-enter pointer focus when the previous input was keyboard navigation.
+   if(scroll.matches(':focus-visible'))scroll.blur();
+   drag={x:e.clientX,left:scroll.scrollLeft};
+   scroll.setPointerCapture(e.pointerId);
+   scroll.classList.add('is-dragging');
+ });
+ scroll.addEventListener('pointermove',e=>{
+   if(drag)scroll.scrollLeft=drag.left+drag.x-e.clientX;
+ });
+ function release(){drag=null;scroll.classList.remove('is-dragging');}
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])scroll.addEventListener(event,release);
  return {render};
 }

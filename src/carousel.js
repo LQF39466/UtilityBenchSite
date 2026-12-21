@@ -15,7 +15,12 @@ export function createStory({section,selector,panel,durations,render}){
     const target=(next+tabs.length)%tabs.length;if(target===index)return;
     cleanup?.();index=target;elapsed=0;
     tabs.forEach((t,i)=>{const active=i===index;t.setAttribute('aria-selected',String(active));t.tabIndex=active?0:-1;t.style.setProperty('--story-progress',0);});
-    panel.setAttribute('aria-labelledby',tabs[index].id);section.dataset.storyScene=tabs[index].dataset.method||tabs[index].dataset.finding;cleanup=render(tabs[index]);progress();
+    // A phone can only show part of the tab strip during autoplay.
+    const tab=tabs[index],strip=tab.parentElement;
+    if(strip.scrollWidth>strip.clientWidth){
+      strip.scrollTo({left:tab.offsetLeft+(tab.offsetWidth-strip.clientWidth)/2,behavior:motion.matches?'instant':'smooth'});
+    }
+    panel.setAttribute('aria-labelledby',tab.id);section.dataset.storyScene=tabs[index].dataset.method||tabs[index].dataset.finding;cleanup=render(tabs[index]);progress();
   }
   function tick(now){
     frame=0;if(!canPlay())return;

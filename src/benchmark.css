@@ -1,0 +1,235 @@
+/* One cost control drives all three views. */
+.benchmark-dashboard,.leaderboard-panel,.visualization-panel {display:flex; flex-direction:column; flex:1; min-height:0; min-width:0}
+.benchmark-dashboard {gap:var(--gap)}
+.results-screen,.benchmark-dashboard,.model-inspector,.story-visual {font-variant-numeric:tabular-nums}
+.refusal-cost-control {display:flex; align-items:center; gap:2rem; flex-shrink:0; padding-right:1.25rem}
+.refusal-cost-label {display:flex; gap:.65rem; align-items:center; font:1.45rem var(--math-font); color:#ded3f8}
+.refusal-cost-label output {
+  padding:.14rem .6rem; min-width:3.8rem; text-align:center;
+  font:550 1.32rem/1.4 var(--ui-font); font-variant-numeric:tabular-nums; color:var(--purple);
+  background:#ba9eff14; border:1px solid #ba9eff2e; border-radius:var(--small-radius);
+}
+.refusal-cost-help {display:grid; place-items:center; width:32px; height:32px; padding:0; color:var(--muted); border-radius:50%}
+.refusal-cost-help svg {width:22px; height:22px}
+.refusal-cost-help:hover {background:#ffffff12; color:white}
+.cost-slider-track {flex:1; min-width:0}
+input[type=range] {
+  --range-progress:40%;
+  --track:linear-gradient(90deg, #af8efe, #a9c6ff var(--range-progress), #cedeff29 var(--range-progress));
+  --thumb:inset 0 2px 3px #ffffffa8, 0 0 0 5px #b89ada18, 0 1px 5px #080a2252;
+  display:block; appearance:none; -webkit-appearance:none; margin:0; padding:0; width:100%; height:1.9rem;
+  background:none; border:0; cursor:pointer; accent-color:var(--purple);
+}
+input[type=range]::-webkit-slider-runnable-track {height:5px; border-radius:8px; background:var(--track)}
+input[type=range]::-moz-range-track {height:5px; border-radius:8px; background:var(--track)}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance:none; width:18px; height:18px; margin-top:-6.5px; border-radius:50%;
+  border:1px solid white; background:#dfe6ff; box-shadow:var(--thumb); transition:scale .2s var(--ease);
+}
+input[type=range]::-moz-range-thumb {width:16px; height:16px; border-radius:50%; border:1px solid white; background:#dfe6ff; box-shadow:var(--thumb)}
+input[type=range]:hover::-webkit-slider-thumb {scale:1.09}
+input[type=range]:active::-webkit-slider-thumb {scale:1.18}
+.cost-slider-ticks {position:relative; margin:0 9px; height:1.95rem}
+.cost-slider-ticks button {
+  position:absolute; left:var(--tick); translate:-50% 0; padding:0 .42rem; min-width:1.9rem;
+  font-size:1.125rem; line-height:1.9rem; color:var(--muted); border-radius:.65rem;
+}
+.cost-slider-ticks button:is(:hover,.active) {color:#eadfff; background:#c4a4fd1f}
+.cost-slider-ticks button.active {font-weight:600}
+.results-footnote,.mode-key,.mode-key>span {display:flex; align-items:center; gap:1.5rem}
+.mode-key>span {gap:.55rem}
+.results-footnote {justify-content:space-between; font-size:1.125rem; color:var(--muted); flex-shrink:0}
+.model-logo {width:1.65rem; height:1.65rem; object-fit:contain; flex-shrink:0; background:white; border-radius:.45rem; padding:2px}
+.mode-badge {
+  display:inline-block; flex-shrink:0; padding:.1rem .4rem; text-align:center; font:1.1rem/1.2 var(--mono);
+  color:#d7c9e6; background:#c6a3f01c; border-radius:.45rem;
+}
+.mode-badge.thinking {color:#c2d9ff; background:#8cabef24}
+
+/* Search, filter by family or mode, then sort or inspect. */
+.leaderboard-controls,.filter-badges,.search-field,.filter-badge,.family-chip,.family-legend {display:flex; align-items:center}
+.leaderboard-controls {gap:.75rem; flex-shrink:0; min-width:0; margin-bottom:1rem; font-size:1.125rem}
+.search-field {
+  min-width:0; background:#08091657; border:1px solid var(--line); box-shadow:inset 0 1px 4px #05041930;
+  padding:.56rem .95rem; border-radius:var(--small-radius); font-size:1.125rem;
+}
+.search-field {flex:0 1 12.75rem; gap:.55rem; border-radius:50px; color:var(--muted)}
+.search-field svg {flex-shrink:0}
+.search-field input {width:100%; min-width:0; padding:0; background:none; border:0; outline:none; color:var(--ink)}
+.search-field:focus-within {background-color:#101122ca; border-color:#c4d6ff88}
+input::placeholder {color:var(--muted)}
+.filter-badges {gap:.38rem}
+.family-filters {flex:1; min-width:0; overflow-x:auto; scrollbar-width:thin; scrollbar-color:#9d98bc6b transparent}
+.mode-filters {padding-left:.75rem; border-left:1px solid var(--line)}
+.filter-badge,.family-chip {
+  gap:.45rem; justify-content:center; border:1px solid var(--line); border-radius:99px;
+  padding:.43rem .67rem; font-size:1.125rem; color:var(--muted); white-space:nowrap;
+  transition:background .2s, color .2s, border-color .2s;
+}
+.filter-badge i,.family-chip i {width:.55rem; height:.55rem; border-radius:50%; background:var(--family-color)}
+:is(.filter-badge,.family-chip).active {color:#f5f4ff; background:#d7d5ff12; border-color:#dadfff42; box-shadow:var(--shine)}
+:is(.filter-badge,.family-chip):hover {background:#dbdfff1f; color:white}
+.filter-badge:focus-visible {outline-offset:-2px}
+.table-scroll {width:100%; overflow:auto}
+.table-scroll:focus-visible {outline-offset:-3px}
+.home-table-scroll {flex:1; min-height:0; overscroll-behavior-y:contain}
+.results-table {border-collapse:separate; border-spacing:0; width:100%; font-size:1.125rem; font-variant-numeric:tabular-nums; white-space:nowrap; text-align:right}
+.results-table th,.results-table td {padding:.88rem 1.25rem; border-bottom:1px solid #dbe0ff12; line-height:1.4}
+.results-table th {position:sticky; top:0; z-index:3; background:#272a38; color:#d2d2e7; font-weight:540}
+.results-table th button {display:inline-flex; align-items:center; gap:.4rem; padding:0}
+.results-table th button span {color:#c0b0dd}
+.results-table th[aria-sort=ascending] button span {rotate:-90deg}
+.results-table th[aria-sort=none] button span {
+  --icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m7 9 5-5 5 5M7 15l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.results-table th:is([aria-sort=descending],[aria-sort=ascending]) {color:var(--purple)}
+.results-table td {color:#d2d3e6; transition:background-color .18s}
+.results-table :is(th,td):nth-child(-n+2) {text-align:left}
+.results-table td.rank-cell {color:#aaa9c8; width:3.4rem}
+.results-table tr:is(:hover,.selected-row) td {background-color:#d1b6ff0f}
+.model-cell button {display:inline-flex; align-items:center; gap:.68rem; padding:0; color:var(--ink); text-align:left}
+.model-cell button:hover {color:var(--purple)}
+.effort-label {color:var(--muted)}
+.results-table td.auc-cell {
+  color:#dec7ff; font-weight:580; position:relative; isolation:isolate;
+}
+.auc-cell::before {
+  content:''; position:absolute; inset:20% auto 20% 0; z-index:-1; border-radius:.45rem;
+  width:clamp(0%,calc(var(--bar) * 100%),100%); background:linear-gradient(100deg,#b390ff21,#b390ff39);
+}
+.empty-state {padding:2.85rem; text-align:center; color:var(--muted)}
+
+/* The plot and inspector keep separate frosted surfaces so labels stay clear. */
+.scatter-layout {display:grid; grid-template-columns:minmax(0,1fr) 23.75rem; gap:var(--gap); flex:1; min-height:0}
+.scatter-stage {display:flex; flex-direction:column; min-height:0; min-width:0}
+#scatter {display:block; width:100%; flex:1; height:0; min-height:0; touch-action:pan-y; cursor:grab; user-select:none}
+#scatter.dragging {cursor:grabbing}
+#scatter text {font:1.1rem var(--chart-font); fill:#c2c2dc}
+#scatter .axis-label {fill:#e6d9ff}
+#scatter .point-label {font:550 1.12rem var(--ui-font); paint-order:stroke; stroke:#1e1f32; stroke-width:4px; stroke-linejoin:round; pointer-events:none}
+#scatter .point {cursor:pointer; transition:opacity .2s}
+#scatter .point.dimmed {opacity:.09; pointer-events:none}
+#scatter .point:is(:hover,:focus) circle:last-of-type {stroke:white; stroke-width:1.5}
+#scatter .point:focus {outline:none}
+.point-halo {animation:point-pulse 3s ease-in-out infinite}
+@keyframes point-pulse {50% {opacity:.25}}
+.scatter-controls {display:flex; justify-content:space-between; align-items:center; gap:.65rem; padding:.8rem 1.3rem; border-top:1px solid var(--line); font-size:1.125rem; color:var(--muted); flex-shrink:0}
+.scatter-controls>div {display:flex; align-items:center; gap:.55rem}
+.scatter-controls button {height:2.75rem; line-height:1}
+.scatter-controls .icon-button {width:2.75rem; padding:0; font-size:0; gap:0}
+.model-inspector {display:flex; flex-direction:column; min-width:0; padding:1.55rem; font-size:1.125rem}
+.select-label {font-weight:570; margin-bottom:.85rem}
+.model-picker {
+  display:grid; grid-template-columns:minmax(0,1fr); align-items:center;
+  position:relative; margin-bottom:1rem; min-width:0;
+}
+/* Reserve two lines for names so the inspector stays still across model changes. */
+.model-picker .selected-family {
+  z-index:1; pointer-events:none; display:grid; grid-template-columns:1.65rem minmax(0,1fr); align-items:center; gap:.65rem;
+  padding:.62rem 2.5rem .62rem .88rem; line-height:1.35; min-width:0;
+}
+.model-picker .selected-family>span {
+  display:grid; grid-template-columns:minmax(0,1fr) max-content; align-items:center;
+  column-gap:.45rem; min-height:2.7em; text-wrap:balance;
+}
+.model-picker .selected-mode {white-space:nowrap; font-size:.94em; color:#d0d1e4}
+.model-picker>svg {position:absolute; right:.82rem; pointer-events:none; color:#d3d3e6}
+.model-picker select {
+  position:absolute; inset:0; appearance:none; -webkit-appearance:none;
+  width:100%; height:100%; min-width:0; padding:0; border-radius:1.15rem; color:transparent;
+  background:var(--glass); border:1px solid; border-color:var(--rim); box-shadow:var(--shine);
+  transition:background-color .18s,border-color .18s;
+}
+.model-picker option {color:var(--ink); background-color:#20222f}
+.model-picker select:hover {border-color:#dedfff55; background-color:#c9c6ff16}
+.model-picker select:open {border-color:#c0cfff91; background-color:#c9c6ff17}
+/* Keep native selection, type-ahead and touch behavior. Use a glass menu where supported. */
+@supports (appearance:base-select) {
+  .model-picker select,.model-picker select::picker(select) {appearance:base-select}
+  .model-picker select {--option-height:3.6rem; display:block; overflow:hidden; text-align:left}
+  .model-picker select::picker-icon {display:none}
+  .model-picker select::picker(select) {
+    /* Follow only the block axis. Browser defaults can flip an oversized menu sideways. */
+    position-area:bottom; position-try-fallbacks:flip-block; position-try-order:most-height;
+    inset:auto; margin:.48rem 0; padding:.4rem; box-sizing:border-box;
+    width:anchor-size(width); min-width:0;
+    max-height:min(7 * var(--option-height) + .8rem + 2px,100% - 1rem);
+    scroll-padding-block:.4rem;
+    border:1px solid; border-color:var(--rim); border-radius:1.3rem;
+    background:var(--overlay); color:var(--ink); box-shadow:var(--shadow),0 14px 44px #05071766;
+    backdrop-filter:var(--glass-blur); overscroll-behavior:contain;
+    overflow-x:hidden; overflow-y:auto; scrollbar-width:none;
+  }
+  .model-picker option {
+    position:relative; display:grid; grid-template-columns:1.65rem minmax(0,1fr) max-content;
+    align-items:center; column-gap:.6rem; padding:.28rem 2rem .28rem .48rem; background-color:transparent;
+    min-height:var(--option-height);
+    border-radius:.85rem; font:1.1rem/1.35 var(--ui-font); cursor:pointer;
+  }
+  .model-picker option>span:first-of-type {min-width:0; white-space:normal; text-wrap:balance; overflow-wrap:anywhere}
+  .model-picker option::checkmark {position:absolute; right:.52rem; margin:0; color:var(--blue)}
+  .model-picker option:checked {background:var(--selected); box-shadow:var(--shine)}
+  .model-picker option:is(:hover,:focus-visible) {background-color:#c1ccff18; outline-offset:-2px}
+  .option-mode {color:var(--muted); font-size:.94em; white-space:nowrap}
+}
+.inspector-metric {display:flex; flex:1; align-items:center; justify-content:space-between; gap:.5rem; border-top:1px solid var(--line); color:var(--muted)}
+.inspector-metric strong {font-size:1.48rem; font-weight:540; color:#ebebfc; line-height:1.25}
+.inspector-metric:first-of-type strong {color:var(--purple)}
+.family-legend {flex-wrap:wrap; gap:.55rem; margin-top:1rem}
+@media (min-width:761px) and (max-width:1280px) {
+  .leaderboard-controls {gap:.5rem}
+  .search-field {flex-basis:11.4rem}
+  .filter-badges {gap:.25rem}
+  .filter-badge {padding-inline:.52rem}
+  .mode-filters {padding-left:.5rem}
+  .results-table th,.results-table td {padding-inline:.82rem}
+}
+@media (min-width:761px) and (max-width:960px) {
+  .scatter-layout {grid-template-columns:minmax(0,1fr) 19.5rem}
+  .model-inspector {padding:1rem}
+  .family-legend {gap:.35rem}
+  .family-chip {gap:.35rem; padding-inline:.5rem}
+}
+@media (max-width:760px) {
+  .benchmark-dashboard {flex:none}
+  .benchmark-tabs {width:100%; max-width:100%}
+  .benchmark-tabs button {padding:.6rem .45rem}
+  .refusal-cost-control {flex-direction:column; gap:.6rem; padding:0; align-items:flex-start}
+  .refusal-cost-label {gap:.5rem}
+  .cost-slider-track {width:100%; padding-inline:.4rem}
+  .cost-slider-ticks button {font-size:clamp(12px,3.55vw,14px); min-width:1.4rem; padding:0}
+  .leaderboard-controls {flex-wrap:wrap; gap:.75rem}
+  .search-field {flex:1; min-height:44px}
+  .search-field input,.model-inspector select {font-size:16px}
+  .family-filters {order:2; flex:1 0 100%}
+  .mode-filters {order:3; padding:0; border:none}
+  .filter-badge,.family-chip {min-height:44px}
+  .home-table-scroll {height:28rem; flex:none}
+  .results-table th,.results-table td {padding:.78rem 1rem}
+  .results-footnote {align-items:flex-start; flex-direction:column; gap:.85rem}
+  .mode-key {gap:1rem}
+  .scatter-layout {grid-template-columns:1fr}
+  #scatter {height:23rem; flex:none}
+  #scatter text {font-size:.95rem}
+  .scatter-controls {padding:.75rem; line-height:1.25}
+  .scatter-controls>div {gap:.3rem}
+  .scatter-controls button {height:44px}
+  .scatter-controls .icon-button {width:44px}
+  .model-picker .selected-family {min-height:44px; font-size:1.16rem}
+  .model-inspector {display:grid; grid-template-columns:1fr 1fr; padding:1.2rem; gap:1rem}
+  .model-picker,.select-label {grid-column:1/-1; margin:0}
+  .inspector-metric {flex-direction:column; align-items:flex-start; padding-top:.75rem}
+  .family-legend {margin-top:1.25rem}
+}
+
+@media (max-width:440px) {
+  .scatter-controls {flex-direction:column}
+  .model-picker option {column-gap:.5rem}
+}
+@media (max-width:350px) {
+  .cost-slider-track {padding-inline:0}
+}
+@media (forced-colors:active) {
+  .model-picker .selected-family,.model-picker>svg {display:none}
+  .model-picker select {position:static; color:ButtonText; appearance:auto; min-height:44px}
+}

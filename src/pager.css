@@ -1,46 +1,69 @@
-/* Seven fixed pages; only their contents transition, never the document. */
-html.deck-enabled{height:100%;overflow:hidden;scroll-behavior:auto!important;scroll-padding:0}
-.deck-enabled body{height:100dvh;overflow:hidden;overscroll-behavior:none}
-.deck-enabled main{position:relative;height:100dvh;isolation:isolate}
-.deck-enabled .page-screen{position:absolute;inset:0;height:100dvh;min-height:100dvh;padding-top:4rem;border:0;opacity:0;visibility:hidden;pointer-events:none;overflow:clip;transition:opacity .22s ease,visibility 0s linear .22s}
-.deck-enabled .page-screen.is-active{opacity:1;visibility:visible;pointer-events:auto;z-index:2;transition:opacity .3s ease,visibility 0s}
-.deck-enabled .page-screen.is-leaving{visibility:visible;z-index:1}
-.deck-enabled .page-screen::after{display:none}
-.deck-enabled .reveal,.deck-enabled .reveal.visible{opacity:1;transform:none;transition:none}
-.deck-enabled .page-screen:not(.is-active) *,.deck-enabled body.dialog-open .page-screen *{animation-play-state:paused!important}
-.deck-enabled[data-document-hidden] .page-screen *{animation-play-state:paused!important}
-.deck-enabled .scroll-progress{transition:transform .65s var(--ease)}
-.deck-enabled .header a[aria-current=page]{color:#d4bbf1}
-.deck-enabled .page-screen h1[tabindex="-1"]:focus,.deck-enabled .page-screen h2[tabindex="-1"]:focus{outline:none}
-.page-nav{position:fixed;right:max(0.75rem,calc((100vw - var(--canvas))/2 - 1.9375rem));top:50%;translate:0 -50%;z-index:25;display:flex;flex-direction:column;gap:0.1875rem}
-.page-nav button{display:grid;place-items:center;position:relative;width:1.75rem;height:1.8125rem;padding:0;border-radius:0.9375rem}
-.page-dot{display:block;width:0.3125rem;height:0.3125rem;border-radius:0.25rem;background:#847494;transition:height .3s var(--ease),background .3s,opacity .3s;opacity:.7}
-.page-nav button[aria-current=page] .page-dot{height:1.0625rem;background:linear-gradient(#d2b6f4,#9fbbef);opacity:1}.page-nav button:hover .page-dot{background:#d1b5f2;opacity:1}
-.page-nav-label{position:absolute;right:2.0625rem;top:50%;translate:0.3125rem -50%;font:1.125rem/1.2 var(--ui-font);white-space:nowrap;padding:0.4375rem 0.6875rem;border:1px solid #b7a0d341;border-radius:0.3125rem;background:#13121bed;color:#d6c5e8;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,translate .18s,visibility .18s}
-.page-nav button:hover .page-nav-label,.page-nav button:focus-visible .page-nav-label{opacity:1;visibility:visible;translate:0 -50%}
-.deck-enabled #citation>.footer{position:absolute;left:50%;bottom:0.75rem;translate:-50% 0;width:var(--canvas);padding:0 2.75rem;font-size:1.125rem;height:1.75rem}
-.deck-enabled #citation>.footer .brand{font-size:1.125rem;font-weight:400;color:#a79bb7;gap:0.5625rem}.deck-enabled #citation>.footer .brand img{width:1.4375rem;height:1.4375rem}.deck-enabled #citation>.footer>span{font-size:1.125rem;color:#998ba8}
-/* The mobile page can be read vertically before the next boundary gesture. */
-@media(max-width:760px){
- .deck-enabled .page-screen{display:block;overflow-x:clip;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-padding:0}
- .deck-enabled .page-screen::-webkit-scrollbar{display:none}
- .deck-enabled .page-screen>.screen{min-width:0;width:100%;min-height:calc(100dvh - 4rem);height:auto}
- .deck-enabled .hero-screen{padding-top:1.75rem;padding-bottom:1.875rem}
- .page-nav{right:0.1875rem;gap:1px}.page-nav button{width:1.375rem;height:1.6875rem}.page-dot{width:0.25rem;height:0.25rem}.page-nav button[aria-current=page] .page-dot{height:0.8125rem}.page-nav-label{right:1.5625rem}
- .page-nav button:hover:not(:focus-visible) .page-nav-label{opacity:0;visibility:hidden}
- .deck-enabled #citation>.footer{position:static;translate:none;width:100%;height:auto;padding:0 1.375rem 1.75rem;gap:0.875rem;flex-wrap:nowrap}.deck-enabled #citation>.footer .brand{width:auto;white-space:nowrap}.deck-enabled #citation>.footer>span{width:auto;white-space:nowrap}
+/* Seven fixed pages. Only the active page and its controls handle input. */
+html.deck-enabled {height:100%; overflow:hidden; scroll-behavior:auto; scroll-padding:0}
+.deck-enabled body {height:100dvh; overflow:hidden; overscroll-behavior:none}
+.deck-enabled main {position:relative; height:100dvh; isolation:isolate}
+.deck-enabled .page-screen {
+  position:absolute; inset:0; height:100dvh; min-height:100dvh;
+  opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity .22s ease, visibility 0s linear .22s;
 }
-@media(prefers-reduced-motion:reduce){.deck-enabled .page-screen,.deck-enabled .scroll-progress,.page-dot,.page-nav-label{transition:none}}
-
-/* View switches share the leaderboard title row to leave room for the data. */
-.results-screen .benchmark-tabs{border:1px solid #bca3dd36;border-radius:0.4375rem;gap:0;min-height:2.75rem;overflow:hidden}
-.results-screen .benchmark-tabs>button{font-size:1.125rem;padding:0.5rem 0.875rem;line-height:1.5;color:#aca2bc;transition:background .2s,color .2s}
-.results-screen .benchmark-tabs>button[aria-selected=true]{background:#b89bdf16;color:#e1d3f2}
-.results-screen .benchmark-tabs>button::after{display:none}
-.leaderboard-controls{padding-block:0.75rem}
-@media(min-width:761px){
- .deck-enabled .usage-layout{height:calc(var(--canvas)*9/16);min-height:0}
- .deck-enabled .code-window{min-width:0;min-height:0;max-height:100%;display:flex;flex-direction:column}
- .deck-enabled .code-header,.deck-enabled .code-caption{flex-shrink:0}
- .deck-enabled .code-window pre{flex:1;min-height:0}
+.deck-enabled .page-screen:focus {outline:none}
+.deck-enabled .page-screen.is-active {opacity:1; visibility:visible; pointer-events:auto; z-index:2; transition:opacity .3s ease,visibility 0s}
+.deck-enabled .page-screen.is-leaving {visibility:visible; z-index:1}
+.deck-enabled .page-screen:not(.is-active) *,
+.deck-enabled body.dialog-open .page-screen *,
+.deck-enabled[data-document-hidden] .page-screen * {animation-play-state:paused!important}
+.deck-enabled .scroll-progress {transition:transform .65s var(--ease)}
+.deck-enabled .page-screen :is(h1,h2)[tabindex="-1"]:focus {outline:none}
+.page-nav {
+  position:fixed; right:max(.55rem,calc((100vw - var(--canvas))/2 - 2.5rem)); top:50%; translate:0 -50%;
+  z-index:25; display:flex; flex-direction:column; padding:.5rem 0; box-shadow:var(--shine);
+}
+.page-nav button {display:grid; place-items:center; position:relative; width:2rem; height:2.15rem; padding:0; border-radius:100px}
+.page-dot {display:block; width:5px; height:5px; border-radius:6px; background:#d5ceff73; transition:height .3s var(--ease), background-color .3s}
+.page-nav button:hover .page-dot {background-color:white}
+.page-nav button[aria-current=page] .page-dot {height:1.23rem; background:var(--accent); box-shadow:0 0 10px #bc95ff77}
+.page-nav-label {
+  position:absolute; right:2.75rem; top:50%; translate:.3125rem -50%;
+  white-space:nowrap; padding:.5rem .88rem; opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity .18s,translate .18s,visibility .18s;
+}
+.page-nav button:is(:hover,:focus-visible) .page-nav-label {opacity:1; visibility:visible; translate:0 -50%}
+.deck-enabled #citation>.footer {position:absolute; bottom:.5rem; left:50%; translate:-50% 0}
+@media (min-width:761px) and (max-aspect-ratio:3/2) {
+  .screen:not(.citation-layout) {height:min(100svh - var(--header), max(736px, var(--canvas) * .69))}
+}
+/* Keep wide, short windows readable and let the pager claim the next boundary gesture. */
+@media (min-width:761px) and (max-height:660px) {
+  :root {--header:60px; --canvas:min(100vw,1067px)}
+  .screen:not(.citation-layout) {height:600px}
+  .deck-enabled .page-screen {display:block; overflow-y:auto}
+  .header {width:100%; padding-inline:max(var(--gutter),calc((100vw - var(--canvas)) / 2 + var(--gutter))); background:#0f1124ce; backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px)}
+  .screen {margin:auto}
+  .screen.hero-screen {
+    height:calc(100dvh - var(--header)); min-height:310px;
+    grid-template-columns:1.35fr 1fr; grid-template-rows:1fr auto; padding-block:1rem; gap:.6rem 1rem;
+  }
+  .hero-copy {grid-row:1/-1}
+  .hero h1 {font-size:min(8vw,16svh)}
+  .hero-description {font-size:1.2rem; line-height:1.45; max-width:49ch}
+  .hero-divider {margin:.9rem 0}
+  .hero-art {width:min(100%,65svh); justify-self:center; min-width:0; min-height:0}
+  .hero-bottom {grid-column:2; justify-content:center}
+  .hero-screen .resource-links {margin-top:1.3rem}
+  .hero-screen .resource-button {padding-block:.65rem}
+  .citation-layout {min-height:540px}
+  .deck-enabled #citation>.footer {position:static; translate:none}
+}
+@media (max-width:760px) {
+  .deck-enabled .page-screen {overflow-x:clip; overflow-y:auto; overscroll-behavior-y:contain; scrollbar-width:none}
+  .deck-enabled .page-screen::-webkit-scrollbar {display:none}
+  .page-nav {right:0; padding:0; border:0; background:none; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none}
+  .page-nav button {width:1.4rem; height:2rem}
+  .page-dot {width:4px; height:4px}
+  .page-nav button[aria-current=page] .page-dot {height:.9rem}
+  .page-nav-label {right:1.6rem}
+  .page-nav button:hover:not(:focus-visible) .page-nav-label {opacity:0; visibility:hidden}
+  .deck-enabled #citation>.footer {position:static; translate:none}
+  .citation-layout {min-height:calc(100dvh - var(--header) - 5rem)}
 }

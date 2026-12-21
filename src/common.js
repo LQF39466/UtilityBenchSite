@@ -12,6 +12,9 @@ export function toast(message) {
 const githubIcon = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.82c.56.1.76-.24.76-.54v-2.1c-3.12.68-3.78-1.33-3.78-1.33-.5-1.3-1.24-1.64-1.24-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.94.1-.73.4-1.22.71-1.5-2.49-.28-5.11-1.24-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3.01 0 4.31-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg>';
 const resources = [['arxiv', 'arXiv', '<img src="./assets/icons/arxiv.svg" alt="" width="22" height="22">'], ['github', 'GitHub', githubIcon], ['huggingface', 'Hugging Face', '<span class="huggingface-icon">🤗</span>']];
 export function initCommon() {
+  document.addEventListener('utility:pagechange',({detail})=>{
+    if(detail.phase==='start')document.querySelector('.toast')?.classList.remove('visible');
+  });
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
   function closeDialog(dialog){
     if(!dialog.open||dialog.dataset.closing)return;
@@ -42,7 +45,9 @@ export function initCommon() {
     const dialog=document.getElementById(button.dataset.dialog);
     if(!dialog)return;
     if(dialog.open)return;
-    dialog.showModal();document.body.classList.add('dialog-open');
+    dialog.showModal();
+    dialog.querySelector('.dialog-body').scrollTop=0;
+    document.body.classList.add('dialog-open');
     if(!reduceMotion.matches)dialog.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:230,easing:'cubic-bezier(.22,1,.36,1)'});
   });
   document.querySelectorAll('dialog').forEach(dialog=>{

@@ -1,11 +1,48 @@
-.ranking-bars{display:flex;flex:1;min-height:0;min-width:0;flex-direction:column;margin-top:1.25rem;border:1px solid var(--line);border-radius:.625rem;background:#101119;overflow:hidden}
-.ranking-chart-heading{display:flex;justify-content:space-between;align-items:center;gap:1.5rem;padding:1.25rem 1.5rem 1rem;flex-shrink:0}
-.ranking-chart-key{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem 1.75rem;color:#bdb5cc;font-size:1.125rem}.ranking-chart-key>span{display:flex;align-items:center;gap:.5rem}.chart-thinking-badge{display:inline-grid;place-items:center;background:#b58cde;color:#111119;width:1.25rem;height:1.5rem;border-radius:3px;font-size:1rem;line-height:1;font-weight:700}
-.ranking-brand{display:flex;align-items:center;gap:.625rem;flex-shrink:0;font-size:1.5rem;font-weight:600;letter-spacing:-.05rem;white-space:nowrap}.ranking-brand img{width:2.375rem;height:auto}.ranking-brand strong{color:#bf9ae5;font-weight:inherit}
-.ranking-scroll{overflow-x:auto;overflow-y:hidden;min-height:0;flex:1;scrollbar-width:thin;scrollbar-color:#8968ad #1a1622;cursor:grab;overscroll-behavior-x:contain;touch-action:pan-x pan-y;user-select:none}.ranking-scroll.is-dragging{cursor:grabbing}.ranking-scroll svg{display:block;max-width:none}.ranking-scroll:focus-visible{outline-offset:-3px}
-
-.bars-view-active .results-footnote .mode-key{visibility:hidden}
-@media(max-width:760px){.results-screen .section-heading{align-items:center}.results-screen .benchmark-tabs{max-width:100%;min-height:40px}.results-screen .benchmark-tabs>button{font-size:14px;padding:8px 10px}.ranking-bars{flex:none;height:520px;margin-top:1rem}.ranking-chart-heading{align-items:flex-start;padding:16px 14px;gap:10px}.ranking-chart-key{font-size:14px;gap:10px}.ranking-brand{font-size:17px;gap:4px}.ranking-brand img{width:24px}.bars-view-active .results-footnote{flex-direction:row;justify-content:flex-end}.bars-view-active .results-footnote .mode-key{display:none}}
-
-.ranking-export-menu{position:fixed;z-index:90;min-width:170px;padding:6px;border:1px solid #bba0df50;border-radius:8px;background:#1a1722;box-shadow:0 12px 40px #0008}
-.ranking-export-menu button{display:block;width:100%;padding:10px 14px;text-align:left;font-size:16px;border-radius:4px}.ranking-export-menu button:hover,.ranking-export-menu button:focus-visible{background:#b58cde24;outline:none}
+/* Blur a separate layer. The export menu inside the panel is viewport-positioned. */
+.ranking-bars {
+  display:flex; flex:1; min-height:0; min-width:0; flex-direction:column;
+  position:relative; isolation:isolate; padding:1px;
+}
+.ranking-bars::before {content:''; position:absolute; inset:0; z-index:-1; pointer-events:none}
+.ranking-chart-heading {display:flex; justify-content:space-between; align-items:center; gap:1.5rem; padding:1.35rem 1.65rem 1rem; flex-shrink:0}
+.ranking-chart-key {display:flex; align-items:center; flex-wrap:wrap; gap:.75rem 1.75rem; color:var(--muted); font-size:1.125rem}
+.ranking-chart-key>span {display:flex; align-items:center; gap:.55rem}
+.ranking-chart-key>span:first-child {color:var(--ink); font-size:1.3rem; font-weight:570}
+.chart-thinking-badge {display:inline-grid; place-items:center; background:#c7abff28; color:#decaff; width:1.35rem; height:1.5rem; border-radius:.35rem; font-size:1rem; line-height:1; font-weight:650}
+.ranking-brand {display:flex; align-items:center; gap:.6rem; flex-shrink:0; font-size:1.43rem; font-weight:620; letter-spacing:-.025em}
+.ranking-brand img {width:2.375rem; height:auto}
+.ranking-brand strong {color:var(--purple); font-weight:inherit}
+.ranking-scroll {
+  overflow-x:auto; overflow-y:hidden; min-height:0; flex:1; margin-inline:.75rem;
+  scrollbar-width:thin; scrollbar-color:#c9d0ed48 transparent; cursor:grab;
+  overscroll-behavior-x:contain; touch-action:pan-x pan-y;
+  margin-bottom:.45rem;
+  mask-image:linear-gradient(90deg,transparent,#000 .9rem,#000 calc(100% - .9rem),transparent);
+}
+.ranking-scroll.is-dragging {cursor:grabbing}
+.ranking-scroll svg {display:block; max-width:none}
+.ranking-scroll,.ranking-scroll * {-webkit-user-select:none; user-select:none; -webkit-user-drag:none}
+.ranking-scroll:focus {outline:none}
+.ranking-bars:has(.ranking-scroll:focus-visible:not(.is-dragging))::before {
+  border-color:var(--blue); box-shadow:var(--shadow), 0 0 0 2px #9dbbff50;
+}
+.ranking-value {font-variant-numeric:tabular-nums}
+.ranking-scroll [data-run] {transition:filter .18s}
+.ranking-scroll:not(.is-dragging) [data-run]:hover {filter:brightness(1.09)}
+.ranking-export-menu {position:fixed; z-index:90; padding:6px}
+.ranking-export-menu button {display:block; width:100%; padding:.65rem 1rem; text-align:left; border-radius:.55rem}
+.ranking-export-menu button:is(:hover,:focus-visible) {background:var(--selected); outline:none}
+.bars-view-active .mode-key {display:none}
+.bars-view-active .results-footnote {flex-direction:row; justify-content:flex-end}
+@media (max-width:760px) {
+  .ranking-bars {flex:none; height:clamp(415px,60svh,540px)}
+  .ranking-chart-heading {display:grid; grid-template-columns:1fr auto; padding:1rem; gap:.6rem}
+  .ranking-chart-key {display:contents}
+  .ranking-chart-key>span:nth-child(2) {grid-area:2/1/3/-1}
+  .ranking-brand {grid-area:1/2}
+  .ranking-chart-key {font-size:1rem}
+  .ranking-chart-key>span:first-child {font-size:1.1rem}
+  .ranking-brand {font-size:1.1rem; gap:.35rem}
+  .ranking-brand img {width:1.65rem}
+  .ranking-scroll {margin-inline:.35rem}
+}
