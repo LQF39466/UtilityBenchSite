@@ -2,6 +2,7 @@ import {escapeHTML as esc} from './common.js';
 import {modelLogo,modeBadge} from './models.js';
 import {domainScale} from './results.js';
 import {createStory} from './carousel.js';
+import {plotSize} from './plot.js';
 import {findingCopy,promptInstructions,thinkingMetrics,metricFraction} from './findings-data.js';
 import {queryExamples,accuracyModels,thinkingGroups,mappedPercent,curveAt} from './story-data.js';
 const $=s=>document.querySelector(s);
@@ -45,7 +46,8 @@ function curveGraphic(){return '<h4 class="visual-title">Utility across coverage
 function wireCurve(curve){
  const svg=$('#paper-curve-plot');
  function draw(){
-  const w=Math.max(270,svg.clientWidth),h=svg.clientHeight,left=42,right=w-22,top=32,bottom=h-42;
+  const {width,height:h}=plotSize(svg);
+  const w=Math.max(270,width),left=42,right=w-22,top=32,bottom=h-42;
   const X=v=>left+v*(right-left),Y=v=>bottom-v*(bottom-top);
   svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
   const slider=$('#coverage-slider'),t=Number(slider.value)/100,point=curveAt(curve.points,t);

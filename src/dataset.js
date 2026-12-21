@@ -1,4 +1,5 @@
 import {escapeHTML as esc,toast} from './common.js';
+import {plotSize} from './plot.js';
 const histogramFills=`<defs>
   <linearGradient id="cost-violet" x2="0" y2="1">
     <stop stop-color="#d9bcff"/><stop offset="1" stop-color="#9572e7" stop-opacity=".72"/>
@@ -11,7 +12,8 @@ const sourceNames={'openai/gsm8k':'GSM8K','MathArena/hmmt_feb_2026':'HMMT Feb 20
 export function renderDataset(data){
   const container=document.querySelector('#cost-histogram');
   function draw(){
-    const width=Math.max(300,container.clientWidth),height=Math.max(240,container.clientHeight),left=57,right=16,top=45,bottom=60;
+    const size=plotSize(container);
+    const width=Math.max(300,size.width),height=Math.max(240,size.height),left=63,right=16,top=45,bottom=60;
     const plotWidth=width-left-right,plotHeight=height-top-bottom;
     const x=v=>left+(Math.log2(v)+4)/11*plotWidth;
     const maximum=Math.ceil(Math.max(...data.histogram.map(b=>b.count))/500)*500;

@@ -2,7 +2,7 @@ import {initBarLeaderboard} from './bar-leaderboard.js';
 import {downloadCSV,escapeHTML as esc} from './common.js';
 import {colors,sortModels} from './results.js';
 import {modelLabel,modelLogo,benchmarkRuns} from './models.js';
-import {modelPosition,logPosition,projectPoint,paperCamera,plotAxes} from './plot.js';
+import {modelPosition,logPosition,projectPoint,paperCamera,plotAxes,plotSize} from './plot.js';
 const $=s=>document.querySelector(s);
 const pointFills=`<defs>${Object.entries(colors).map(([family,color])=>`
   <radialGradient id="point-${family}" cx=".32" cy=".23" r=".82">
@@ -46,7 +46,7 @@ export function initBenchmark(data,sensitivity){
   }
   function drawScatter(){
     if($('#overview').hidden)return;
-    const width=svg.clientWidth,height=svg.clientHeight;if(!width||!height)return;
+    const {width,height}=plotSize(svg);if(!width||!height)return;
     svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
     // Reserve the left gutter for UtilityAUC and the lower edge for accuracy ticks.
     const P=coords=>{

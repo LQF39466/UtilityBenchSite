@@ -1,3 +1,11 @@
+// Keep the label offsets, marker sizes and hit areas in the same SVG units.
+// On large canvases the viewBox scales them together with the plot text.
+export function plotSize(node) {
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const scale = Math.max(1, rem / 16);
+  return {width:node.clientWidth / scale, height:node.clientHeight / scale};
+}
+
 // Log coordinates are shared by points, ticks, grid lines, and projections.
 export const plotAxes={answerable:[53,78],refusal:[56,94],auc:[.625,.835]};
 export const paperCamera={yaw:-.26,tilt:.48};
